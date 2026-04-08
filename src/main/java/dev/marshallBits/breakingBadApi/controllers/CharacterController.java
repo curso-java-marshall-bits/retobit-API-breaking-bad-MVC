@@ -50,4 +50,5 @@ public class CharacterController {
     ) {
         return characterService.updateCharacter(id, updateCharacterDTO);
     }
+
 }

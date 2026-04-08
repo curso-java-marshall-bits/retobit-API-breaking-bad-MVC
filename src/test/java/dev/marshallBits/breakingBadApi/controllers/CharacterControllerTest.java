@@ -15,6 +15,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -31,7 +33,7 @@ public class CharacterControllerTest {
     void getAllCharacters() throws Exception {
        mockMvc.perform(get("/api/characters"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(10));
+               .andExpect(jsonPath("$.length()").value(11));
     }
 
     @Test
@@ -53,5 +55,46 @@ public class CharacterControllerTest {
                 .andExpect(jsonPath("$.occupation").value("Lawyer"));
 
 
+    }
+
+    @Test
+    @DisplayName("GET: Obtener un character por ID")
+    void getCharacterById() throws Exception {
+        mockMvc.perform(get("/api/characters/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Walter White Updated"))
+                .andExpect(jsonPath("$.status").value("DEAD"));
+    }
+
+    @Test
+    @DisplayName("PATCH: Actualizar status a DEAD")
+    void updateCharacterStatus() throws Exception {
+        mockMvc.perform(patch("/api/characters/1/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("\"DEAD\""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("DEAD"));
+    }
+
+    @Test
+    @DisplayName("PUT: Actualizar character completo")
+    void updateCharacter() throws Exception {
+        String body = """
+        {
+            "name": "Walter White Updated",
+            "occupation": "Drug Lord",
+            "status": "DEAD",
+            "image": "https://example.com/walter-new.jpg"
+        }
+    """;
+
+        mockMvc.perform(put("/api/characters/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Walter White Updated"))
+                .andExpect(jsonPath("$.occupation").value("Drug Lord"))
+                .andExpect(jsonPath("$.status").value("DEAD"));
     }
 }
