@@ -1,4 +1,5 @@
 package dev.marshallBits.breakingBadApi.controllers;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.marshallBits.breakingBadApi.dto.CreateCharacterDTO;
@@ -53,5 +54,44 @@ public class CharacterControllerTest {
                 .andExpect(jsonPath("$.occupation").value("Lawyer"));
 
 
+    }
+
+    @Test
+    @DisplayName("GET: obtener character por ID")
+    void getCharacterById() throws Exception {
+        mockMvc.perform(get("/api/characters/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Walter White"))
+                .andExpect(jsonPath("$.occupation").value("Profesor de Química"))
+                .andExpect(jsonPath("$.status").value("ALIVE"));
+    }
+
+    @Test
+    @DisplayName("PATCH: cambiar estado del character a DEAD")
+    void changeCharacterStatus() throws Exception {
+        mockMvc.perform(patch("/api/characters/1/status"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.status").value("DEAD"));
+    }
+
+    @Test
+    @DisplayName("PUT: actualizar character por ID")
+    void updateCharacterById() throws Exception {
+        CreateCharacterDTO updatedCharacter = CreateCharacterDTO.builder()
+                .name("Heisenberg")
+                .occupation("Drug Kingpin")
+                .status(CharacterStatus.ALIVE)
+                .build();
+
+        mockMvc.perform(put("/api/characters/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updatedCharacter)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Heisenberg"))
+                .andExpect(jsonPath("$.occupation").value("Drug Kingpin"))
+                .andExpect(jsonPath("$.status").value("ALIVE"));
     }
 }
