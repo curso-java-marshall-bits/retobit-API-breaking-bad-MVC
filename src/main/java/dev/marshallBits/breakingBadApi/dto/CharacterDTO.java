@@ -2,6 +2,7 @@ package dev.marshallBits.breakingBadApi.dto;
 
 import dev.marshallBits.breakingBadApi.models.CharacterStatus;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -10,6 +11,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 /*
  Data Transfer Object para Character.
  Aunque representa exactamente la misma estructura que la entidad Character,
